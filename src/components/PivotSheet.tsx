@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { RunRecord } from '../types';
+import { THEME_META } from '../theme';
+import { RunRecord, ThemeId } from '../types';
 
 export interface PivotSheetProps {
+  theme?: ThemeId;
   records: RunRecord[];
   onExportCsv: () => void;
 }
@@ -18,9 +20,11 @@ function formatDateTime(ts: number): string {
 }
 
 export const PivotSheet: React.FC<PivotSheetProps> = ({
+  theme = 'excel',
   records,
   onExportCsv,
 }) => {
+  const themeMeta = THEME_META[theme];
   const [filter, setFilter] = useState<ModeFilter>('all');
   const [sortKey, setSortKey] = useState<SortKey>('timestamp');
   const [sortAsc, setSortAsc] = useState(false);
@@ -217,14 +221,14 @@ export const PivotSheet: React.FC<PivotSheetProps> = ({
             <span>
               <span
                 className="legend-swatch"
-                style={{ background: '#217346' }}
+                style={{ background: themeMeta.primary }}
               />
               综合得分 (左轴)
             </span>
             <span>
               <span
                 className="legend-swatch"
-                style={{ background: '#2b579a' }}
+                style={{ background: themeMeta.chartSecondary }}
               />
               准确率 % (右轴)
             </span>
@@ -271,7 +275,7 @@ export const PivotSheet: React.FC<PivotSheetProps> = ({
                     y={y + 3.5}
                     textAnchor="start"
                     fontSize="10"
-                    fill="#2b579a"
+                    fill={themeMeta.chartSecondary}
                   >
                     {accLabel}
                   </text>
@@ -293,7 +297,7 @@ export const PivotSheet: React.FC<PivotSheetProps> = ({
             {chartData.length > 1 && (
               <polyline
                 fill="none"
-                stroke="#2b579a"
+                stroke={themeMeta.chartSecondary}
                 strokeWidth="1.8"
                 strokeDasharray="4 2"
                 points={accPoints}
@@ -304,7 +308,7 @@ export const PivotSheet: React.FC<PivotSheetProps> = ({
             {chartData.length > 1 && (
               <polyline
                 fill="none"
-                stroke="#217346"
+                stroke={themeMeta.primary}
                 strokeWidth="2.2"
                 points={scorePoints}
               />
@@ -322,10 +326,10 @@ export const PivotSheet: React.FC<PivotSheetProps> = ({
                 i % 3 === 0;
               return (
                 <g key={d.id}>
-                  <circle cx={x} cy={ay} r="3" fill="#2b579a" stroke="#ffffff" strokeWidth="1">
+                  <circle cx={x} cy={ay} r="3" fill={themeMeta.chartSecondary} stroke="#ffffff" strokeWidth="1">
                     <title>{`#${i + 1} 准确率: ${d.accuracy.toFixed(1)}%`}</title>
                   </circle>
-                  <circle cx={x} cy={sy} r="3.6" fill="#217346" stroke="#ffffff" strokeWidth="1.2">
+                  <circle cx={x} cy={sy} r="3.6" fill={themeMeta.primary} stroke="#ffffff" strokeWidth="1.2">
                     <title>{`#${i + 1} 得分: ${Math.round(d.score).toLocaleString()} | KPM: ${d.kpm.toFixed(1)}`}</title>
                   </circle>
                   {showXLabel && (
@@ -398,7 +402,7 @@ export const PivotSheet: React.FC<PivotSheetProps> = ({
                         ? '14pt 偏大'
                         : '11pt 标准'}
                     </td>
-                    <td style={{ fontWeight: 600, color: '#16492f' }}>
+                    <td style={{ fontWeight: 600, color: themeMeta.primaryDark }}>
                       {Math.round(r.score).toLocaleString()}
                     </td>
                     <td>

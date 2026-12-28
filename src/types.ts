@@ -1,5 +1,7 @@
 export type SheetId = 'scatter' | 'grid' | 'decoy' | 'pivot';
 
+export type ThemeId = 'excel' | 'wps' | 'feishu';
+
 export type GamePreset = 'native' | 'valorant' | 'cs2' | 'apex' | 'ow2' | 'cm360';
 
 export type AimInputMode = 'fps' | 'direct2d';
@@ -29,6 +31,7 @@ export interface SensitivityConfig {
 }
 
 export interface AppSettings {
+  theme: ThemeId;
   inputMode: AimInputMode;
   roundMode: RoundMode;
   targetSize: TargetSizePreset;
@@ -112,6 +115,7 @@ export interface TauriBridge {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
+  theme: 'excel',
   inputMode: 'fps',
   roundMode: 'timed60',
   targetSize: 'standard',

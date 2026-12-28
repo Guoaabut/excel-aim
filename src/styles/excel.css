@@ -1096,7 +1096,7 @@ body,
 }
 
 .excel-table thead .col-letter-row th.selected-col {
-  background: #d3e9dc;
+  background: var(--excel-green-soft);
   color: var(--excel-green-dark);
   font-weight: 600;
   border-bottom: 2px solid var(--excel-green);
@@ -1116,7 +1116,7 @@ body,
 }
 
 .excel-table .row-num-cell.selected-row {
-  background: #d3e9dc;
+  background: var(--excel-green-soft);
   color: var(--excel-green-dark);
   font-weight: 600;
   border-right: 2px solid var(--excel-green);
@@ -1133,10 +1133,10 @@ body,
 }
 
 .excel-table .table-header-row td {
-  background: #e6f2ec;
-  color: #16492f;
+  background: var(--excel-green-tint);
+  color: var(--excel-green-dark);
   font-weight: 600;
-  border-bottom: 1.5px solid #9cc7b0;
+  border-bottom: 1.5px solid var(--excel-green-soft);
   text-align: center;
 }
 
@@ -1188,7 +1188,7 @@ body,
   position: relative;
   outline: 2px solid var(--excel-green);
   outline-offset: -2px;
-  background-color: #f4faf7 !important;
+  background-color: var(--excel-green-tint) !important;
   z-index: 2;
 }
 
@@ -1216,11 +1216,11 @@ body,
 }
 
 .excel-table .totals-row td:not(.row-num-cell) {
-  background: #eef5f1;
+  background: var(--excel-green-tint);
   font-weight: 600;
-  border-top: 2px solid #8ebea5;
-  border-bottom: 2px double #8ebea5;
-  color: #123e27;
+  border-top: 2px solid var(--excel-green-soft);
+  border-bottom: 2px double var(--excel-green-soft);
+  color: var(--excel-green-dark);
 }
 
 /* ==========================================================================
@@ -1252,7 +1252,7 @@ body,
   margin: 0;
   font-size: 14px;
   font-weight: 600;
-  color: #16492f;
+  color: var(--excel-green-dark);
 }
 
 .pivot-title-block p {
@@ -1390,8 +1390,8 @@ body,
 .pivot-table th {
   position: sticky;
   top: 0;
-  background: #eef5f1;
-  color: #16492f;
+  background: var(--excel-green-tint);
+  color: var(--excel-green-dark);
   border: 1px solid var(--excel-border);
   height: 26px;
   padding: 0 8px;
@@ -1402,7 +1402,7 @@ body,
 }
 
 .pivot-table th:hover {
-  background: #dff0e7;
+  background: var(--excel-green-soft);
 }
 
 .pivot-table td {
@@ -1728,4 +1728,494 @@ body,
 .file-menu-shortcut {
   font-size: 10px;
   color: var(--excel-text-subtle);
+}
+
+/* ==========================================================================
+   Theme Switcher Controls (Ribbon & Options Modal)
+   ========================================================================== */
+
+.ribbon-theme-switch {
+  display: inline-flex;
+  align-items: center;
+  background: #eae8e6;
+  border: 1px solid #d5d3d0;
+  border-radius: 4px;
+  padding: 1px;
+  gap: 1px;
+}
+
+.ribbon-theme-btn {
+  height: 19px;
+  padding: 0 7px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--excel-text-muted);
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.ribbon-theme-btn:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--excel-text);
+}
+
+.ribbon-theme-btn.active {
+  background: #ffffff;
+  color: var(--excel-green-dark);
+  font-weight: 600;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08);
+}
+
+.theme-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 0;
+  border: 1.5px solid #d4d4d4;
+  border-radius: 5px;
+  background: #ffffff;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.theme-card:hover {
+  border-color: #9e9e9e;
+}
+
+.theme-card.active {
+  border-color: var(--excel-green);
+  box-shadow: 0 0 0 2px var(--excel-green-tint);
+}
+
+.theme-card-preview {
+  height: 36px;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid #e6e6e6;
+}
+
+.theme-preview-top {
+  height: 14px;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  gap: 4px;
+}
+
+.theme-preview-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+}
+
+.theme-preview-bar {
+  height: 4px;
+  border-radius: 2px;
+  flex: 1;
+  max-width: 48px;
+}
+
+.theme-preview-body {
+  flex: 1;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  gap: 5px;
+}
+
+.theme-preview-pill {
+  height: 7px;
+  width: 26px;
+  border-radius: 2px;
+}
+
+.theme-preview-cell {
+  height: 7px;
+  flex: 1;
+  border-radius: 1px;
+  background: #f2f3f5;
+}
+
+.theme-card-meta {
+  padding: 7px 8px;
+}
+
+.theme-card-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--excel-text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.theme-card-desc {
+  margin-top: 2px;
+  font-size: 10px;
+  color: var(--excel-text-muted);
+  line-height: 1.35;
+}
+
+/* ==========================================================================
+   WPS 表格 Theme ([data-theme="wps"])
+   ========================================================================== */
+
+.excel-app[data-theme='wps'] {
+  --excel-green: #1c9c56;
+  --excel-green-dark: #148246;
+  --excel-green-hover: #158045;
+  --excel-green-tint: #e8f7ef;
+  --excel-green-soft: #ccefd9;
+  --excel-bg: #f5f7f9;
+  --excel-border: #dce1e6;
+  --excel-border-strong: #cdd4dc;
+  --excel-header-bg: #f4f6f8;
+  --excel-hover: #ebf5ef;
+  --excel-active: #ddf0e4;
+}
+
+.excel-app[data-theme='wps'] .excel-titlebar {
+  background: linear-gradient(180deg, #1ea35b 0%, #18914f 100%);
+  height: 36px;
+  min-height: 36px;
+}
+
+.wps-doc-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 27px;
+  margin-top: 9px;
+  padding: 0 11px;
+  background: #ffffff;
+  color: #1f2329;
+  border-radius: 6px 6px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  max-width: 260px;
+  box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.wps-doc-tab-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wps-doc-tab-close {
+  color: #8c959f;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.excel-app[data-theme='wps'] .ribbon-tabbar {
+  background: #ffffff;
+  border-bottom: 1px solid #eef1f4;
+  height: 28px;
+}
+
+.excel-app[data-theme='wps'] .ribbon-tab.file-tab {
+  background: #1c9c56;
+  border-radius: 4px;
+}
+
+.excel-app[data-theme='wps'] .ribbon-tab.active {
+  background: #e8f7ef;
+  color: #148246;
+  border-radius: 4px 4px 0 0;
+}
+
+.excel-app[data-theme='wps'] .ribbon-toolbar-wrap {
+  padding: 3px 8px 4px 8px;
+  background: #ffffff;
+}
+
+.excel-app[data-theme='wps'] .ribbon-toolbar {
+  border-color: #e6eaef;
+  border-radius: 6px;
+  box-shadow: none;
+  background: #fafbfc;
+}
+
+.excel-app[data-theme='wps'] .ribbon-seg {
+  border-radius: 4px;
+  background: #eef2f5;
+  border-color: #dce2e8;
+}
+
+.excel-app[data-theme='wps'] .excel-sheetbar {
+  background: #f4f6f8;
+}
+
+.excel-app[data-theme='wps'] .sheet-tab.active {
+  border-radius: 4px 4px 0 0;
+}
+
+.excel-app[data-theme='wps'] .excel-statusbar {
+  background: #f4f6f8;
+  border-top-color: #dce1e6;
+}
+
+.excel-app[data-theme='wps'] .decoy-sheet-title {
+  color: #136b3a;
+}
+
+/* ==========================================================================
+   飞书电子表格 Theme ([data-theme="feishu"])
+   ========================================================================== */
+
+.excel-app[data-theme='feishu'] {
+  --excel-green: #3370ff;
+  --excel-green-dark: #245bdb;
+  --excel-green-hover: #245bdb;
+  --excel-green-tint: #eef4ff;
+  --excel-green-soft: #d6e4ff;
+  --excel-bg: #f5f6f7;
+  --excel-border: #dee0e3;
+  --excel-border-strong: #d0d3d6;
+  --excel-header-bg: #f5f6f7;
+  --excel-hover: #eff0f1;
+  --excel-active: #e5e6eb;
+  --excel-text: #1f2329;
+  --excel-text-muted: #646a73;
+  --excel-text-subtle: #8f959e;
+}
+
+.excel-app[data-theme='feishu'] .excel-titlebar {
+  background: #ffffff;
+  color: #1f2329;
+  border-bottom: 1px solid #dee0e3;
+  height: 40px;
+  min-height: 40px;
+}
+
+.excel-app[data-theme='feishu'] .autosave-toggle {
+  color: #646a73;
+}
+
+.excel-app[data-theme='feishu'] .autosave-toggle:hover {
+  background: #eff0f1;
+  color: #1f2329;
+}
+
+.excel-app[data-theme='feishu'] .autosave-pill {
+  background: #d0d3d6;
+  border-color: #d0d3d6;
+}
+
+.excel-app[data-theme='feishu'] .autosave-pill.on {
+  background: #3370ff;
+  border-color: #3370ff;
+}
+
+.excel-app[data-theme='feishu'] .autosave-pill.on .autosave-knob {
+  background: #ffffff;
+}
+
+.excel-app[data-theme='feishu'] .qat-divider {
+  background: #dee0e3;
+}
+
+.excel-app[data-theme='feishu'] .qat-btn {
+  color: #646a73;
+}
+
+.excel-app[data-theme='feishu'] .qat-btn:hover {
+  background: #eff0f1;
+  color: #1f2329;
+}
+
+.excel-app[data-theme='feishu'] .titlebar-filename {
+  color: #1f2329;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.feishu-cloud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 10px;
+  background: #f2f3f5;
+  color: #646a73;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.feishu-share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 12px;
+  margin-right: 6px;
+  border: none;
+  border-radius: 6px;
+  background: #3370ff;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.feishu-share-btn:hover {
+  background: #245bdb;
+}
+
+.excel-app[data-theme='feishu'] .titlebar-search {
+  background: #f2f3f5;
+  border-color: #e5e6eb;
+  color: #646a73;
+  border-radius: 6px;
+  height: 26px;
+}
+
+.excel-app[data-theme='feishu'] .titlebar-search:hover {
+  background: #e8e9ec;
+  border-color: #d0d3d6;
+  color: #1f2329;
+}
+
+.excel-app[data-theme='feishu'] .titlebar-user-badge {
+  color: #1f2329;
+}
+
+.excel-app[data-theme='feishu'] .titlebar-user-badge:hover {
+  background: #eff0f1;
+}
+
+.excel-app[data-theme='feishu'] .user-avatar {
+  background: #3370ff;
+  border-color: #3370ff;
+  color: #ffffff;
+}
+
+.excel-app[data-theme='feishu'] .win-ctrl-btn {
+  color: #646a73;
+  height: 40px;
+}
+
+.excel-app[data-theme='feishu'] .win-ctrl-btn:hover {
+  background: #eff0f1;
+  color: #1f2329;
+}
+
+.excel-app[data-theme='feishu'] .win-ctrl-btn.close:hover {
+  background: var(--excel-close-red);
+  color: #ffffff;
+}
+
+.excel-app[data-theme='feishu'] .excel-ribbon {
+  background: #ffffff;
+  border-bottom-color: #dee0e3;
+}
+
+.excel-app[data-theme='feishu'] .ribbon-tabbar {
+  background: #ffffff;
+  border-bottom: 1px solid #f0f1f2;
+  height: 28px;
+}
+
+.excel-app[data-theme='feishu'] .ribbon-tab.file-tab {
+  background: #f2f3f5;
+  color: #1f2329;
+  border: 1px solid #dee0e3;
+  border-radius: 5px;
+}
+
+.excel-app[data-theme='feishu'] .ribbon-tab.file-tab:hover {
+  background: #e5e6eb;
+}
+
+.excel-app[data-theme='feishu'] .ribbon-tab.active {
+  background: transparent;
+  color: #3370ff;
+}
+
+.excel-app[data-theme='feishu'] .ribbon-tab.active::after {
+  background: #3370ff;
+  height: 2px;
+}
+
+.excel-app[data-theme='feishu'] .ribbon-toolbar-wrap {
+  background: #f8f9fa;
+  padding: 4px 10px;
+}
+
+.excel-app[data-theme='feishu'] .ribbon-toolbar {
+  background: #ffffff;
+  border: 1px solid #e5e6eb;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(31, 35, 41, 0.04);
+}
+
+.excel-app[data-theme='feishu'] .ribbon-seg {
+  border-radius: 6px;
+  background: #f2f3f5;
+  border-color: #e5e6eb;
+}
+
+.excel-app[data-theme='feishu'] .ribbon-seg-btn {
+  border-radius: 4px;
+}
+
+.excel-app[data-theme='feishu'] .ribbon-pill-btn {
+  border-radius: 5px;
+}
+
+.excel-app[data-theme='feishu'] .ribbon-theme-switch {
+  background: #f2f3f5;
+  border-color: #e5e6eb;
+  border-radius: 5px;
+}
+
+.excel-app[data-theme='feishu'] .excel-sheetbar {
+  background: #f5f6f7;
+  border-top-color: #dee0e3;
+}
+
+.excel-app[data-theme='feishu'] .sheet-tab.active {
+  border-radius: 6px 6px 0 0;
+  color: #3370ff;
+}
+
+.excel-app[data-theme='feishu'] .excel-statusbar {
+  background: #ffffff;
+  border-top-color: #dee0e3;
+}
+
+.excel-app[data-theme='feishu'] .status-dot.running {
+  background: #3370ff;
+  box-shadow: 0 0 0 2px rgba(51, 112, 255, 0.22);
+}
+
+.excel-app[data-theme='feishu'] .decoy-sheet-title {
+  color: #1f2329;
+}
+
+.excel-app[data-theme='feishu'] .excel-modal {
+  border-radius: 8px;
+  border-color: #dee0e3;
+}
+
+.excel-app[data-theme='feishu'] .excel-btn-primary,
+.excel-app[data-theme='feishu'] .excel-btn-secondary,
+.excel-app[data-theme='feishu'] .modal-input,
+.excel-app[data-theme='feishu'] .modal-select {
+  border-radius: 5px;
 }

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { THEME_LIST, THEME_META } from '../theme';
 import {
   AimInputMode,
   AppSettings,
@@ -6,6 +7,7 @@ import {
   RoundMode,
   SheetId,
   TargetSizePreset,
+  ThemeId,
 } from '../types';
 
 type RibbonTabId =
@@ -22,6 +24,7 @@ export interface RibbonProps {
   activeSheet: SheetId;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
   onUpdateCrosshairStyle: (style: CrosshairStyle) => void;
+  onChangeTheme: (theme: ThemeId) => void;
   onResetRound: () => void;
   onBossKey: () => void;
   onOpenOptions: () => void;
@@ -45,6 +48,7 @@ export const Ribbon: React.FC<RibbonProps> = ({
   activeSheet,
   onUpdateSettings,
   onUpdateCrosshairStyle,
+  onChangeTheme,
   onResetRound,
   onBossKey,
   onOpenOptions,
@@ -52,6 +56,8 @@ export const Ribbon: React.FC<RibbonProps> = ({
   onExportCsv,
   onSwitchSheet,
 }) => {
+  const themeMeta = THEME_META[settings.theme];
+  const accentColor = themeMeta.primary;
   const [activeTab, setActiveTab] = useState<RibbonTabId>('home');
   const [fileMenuOpen, setFileMenuOpen] = useState(false);
   const fileMenuRef = useRef<HTMLDivElement>(null);
@@ -93,13 +99,13 @@ export const Ribbon: React.FC<RibbonProps> = ({
             <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
               <path
                 d="M15.8 10a5.8 5.8 0 1 1-1.6-4"
-                stroke="#217346"
+                stroke={accentColor}
                 strokeWidth="1.7"
                 strokeLinecap="round"
               />
               <path
                 d="M14.5 2.8v3.6h-3.6"
-                stroke="#217346"
+                stroke={accentColor}
                 strokeWidth="1.7"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -315,7 +321,7 @@ export const Ribbon: React.FC<RibbonProps> = ({
               <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
                 <path
                   d="M4 13.5v2a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-2M10 3.5v8.5M6.8 8.8L10 12l3.2-3.2"
-                  stroke="#217346"
+                  stroke={accentColor}
                   strokeWidth="1.6"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -362,8 +368,8 @@ export const Ribbon: React.FC<RibbonProps> = ({
                   onClick={onImportCsv}
                 >
                   <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
-                    <rect x="3" y="4" width="14" height="12" rx="1.5" stroke="#217346" strokeWidth="1.5" />
-                    <path d="M7 9.5h6M10 6.5v6" stroke="#217346" strokeWidth="1.5" strokeLinecap="round" />
+                    <rect x="3" y="4" width="14" height="12" rx="1.5" stroke={accentColor} strokeWidth="1.5" />
+                    <path d="M7 9.5h6M10 6.5v6" stroke={accentColor} strokeWidth="1.5" strokeLinecap="round" />
                   </svg>
                   <span>导入CSV</span>
                 </button>
@@ -405,9 +411,9 @@ export const Ribbon: React.FC<RibbonProps> = ({
               >
                 <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
                   <path d="M3 16.5h14M3.5 3.5v13" stroke="#605e5c" strokeWidth="1.4" />
-                  <circle cx="7" cy="12" r="1.7" fill="#217346" />
-                  <circle cx="11" cy="7.5" r="1.7" fill="#2b579a" />
-                  <circle cx="14.5" cy="10.5" r="1.7" fill="#217346" />
+                  <circle cx="7" cy="12" r="1.7" fill={accentColor} />
+                  <circle cx="11" cy="7.5" r="1.7" fill={themeMeta.chartSecondary} />
+                  <circle cx="14.5" cy="10.5" r="1.7" fill={accentColor} />
                 </svg>
                 <span>散点分布图</span>
               </button>
@@ -419,8 +425,8 @@ export const Ribbon: React.FC<RibbonProps> = ({
                 onClick={() => onSwitchSheet('grid')}
               >
                 <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
-                  <rect x="3" y="4" width="14" height="12" stroke="#217346" strokeWidth="1.4" />
-                  <path d="M3 8h14M3 12h14M8 4v12M13 4v12" stroke="#217346" strokeWidth="1.1" />
+                  <rect x="3" y="4" width="14" height="12" stroke={accentColor} strokeWidth="1.4" />
+                  <path d="M3 8h14M3 12h14M8 4v12M13 4v12" stroke={accentColor} strokeWidth="1.1" />
                 </svg>
                 <span>单元格核对</span>
               </button>
@@ -432,7 +438,7 @@ export const Ribbon: React.FC<RibbonProps> = ({
                 onClick={() => onSwitchSheet('pivot')}
               >
                 <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
-                  <path d="M3 15.5l4-5 3.5 2.5 5.5-7" stroke="#217346" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M3 15.5l4-5 3.5 2.5 5.5-7" stroke={accentColor} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
                 <span>数据透视表</span>
               </button>
@@ -527,11 +533,27 @@ export const Ribbon: React.FC<RibbonProps> = ({
         </div>
 
         <div className="ribbon-right-actions">
+          <div className="ribbon-theme-switch" role="group" aria-label="表格主题风格">
+            {THEME_LIST.map((id) => (
+              <button
+                key={id}
+                type="button"
+                className={`ribbon-theme-btn ${
+                  settings.theme === id ? 'active' : ''
+                }`}
+                onClick={() => onChangeTheme(id)}
+                title={`切换为 ${THEME_META[id].name} 外观`}
+              >
+                {THEME_META[id].shortName}
+              </button>
+            ))}
+          </div>
+
           <button
             type="button"
             className="ribbon-pill-btn"
             onClick={onOpenOptions}
-            title="打开 Excel 选项"
+            title={`打开${themeMeta.modalTitle}`}
           >
             设置
           </button>
@@ -606,7 +628,7 @@ export const Ribbon: React.FC<RibbonProps> = ({
               onOpenOptions();
             }}
           >
-            <span>Excel 选项...</span>
+            <span>{themeMeta.modalTitle}...</span>
             <span className="file-menu-shortcut">设置</span>
           </button>
         </div>

@@ -4,12 +4,18 @@ import {
   calculateSensFromCm360,
 } from '../engine/sensitivity';
 import {
+  THEME_LIST,
+  THEME_META,
+  isDefaultThemeWindowTitle,
+} from '../theme';
+import {
   AimInputMode,
   AppSettings,
   CrosshairStyle,
   GamePreset,
   RoundMode,
   TargetSizePreset,
+  ThemeId,
 } from '../types';
 
 type OptionsTab = 'general' | 'sensitivity' | 'crosshair' | 'stealth';
@@ -108,9 +114,10 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
     const cy = h / 2;
     const ch = draft.crosshair;
 
+    const draftMeta = THEME_META[draft.theme];
     if (ch.style === 'stealth') {
       ctx.save();
-      ctx.strokeStyle = 'rgba(33, 115, 70, 0.38)';
+      ctx.strokeStyle = draftMeta.stealthGuideRgba;
       ctx.lineWidth = 1;
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
@@ -120,7 +127,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
       ctx.lineTo(w - 6, cy);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = '#217346';
+      ctx.fillStyle = draftMeta.primary;
       ctx.beginPath();
       ctx.arc(cx, cy, 1.8, 0, Math.PI * 2);
       ctx.fill();
@@ -142,7 +149,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
       }
       ctx.restore();
     }
-  }, [isOpen, tab, draft.crosshair]);
+  }, [isOpen, tab, draft.crosshair, draft.theme]);
 
   if (!isOpen) return null;
 
@@ -256,10 +263,22 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
     }));
   };
 
+  const handleThemeChange = (nextTheme: ThemeId) => {
+    setDraft((prev) => ({
+      ...prev,
+      theme: nextTheme,
+      windowTitle: isDefaultThemeWindowTitle(prev.windowTitle)
+        ? THEME_META[nextTheme].defaultWindowTitle
+        : prev.windowTitle,
+    }));
+  };
+
   const handleApply = () => {
     onSave(draft);
     onClose();
   };
+
+  const modalTitle = THEME_META[draft.theme].modalTitle;
 
   return (
     <div
@@ -272,10 +291,10 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
         className="excel-modal"
         role="dialog"
         aria-modal="true"
-        aria-label="Excel 选项"
+        aria-label={modalTitle}
       >
         <div className="excel-modal-header">
-          <span>Excel 选项</span>
+          <span>{modalTitle}</span>
           <button
             type="button"
             className="modal-close-btn"
@@ -318,7 +337,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
               className={`modal-nav-item ${tab === 'stealth' ? 'active' : ''}`}
               onClick={() => setTab('stealth')}
             >
-              防穿帮设置
+              防穿帮与主题
             </button>
           </nav>
 
@@ -773,6 +792,73 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
 
             {tab === 'stealth' && (
               <div>
+                <h3 className="modal-section-title">界面伪装主题（Excel / WPS / 飞书）</h3>
+                <div className="theme-cards-grid" role="radiogroup" aria-label="伪装主题">
+                  {THEME_LIST.map((id) => {
+                    const meta = THEME_META[id];
+                    const isSelected = draft.theme === id;
+                    const topBg =
+                      id === 'excel'
+                        ? '#217346'
+                        : id === 'wps'
+                        ? '#1c9c56'
+                        : '#ffffff';
+                    const barColor =
+                      id === 'feishu' ? '#dee0e3' : 'rgba(255,255,255,0.42)';
+                    const dotColor = id === 'feishu' ? '#00b42a' : '#ffffff';
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        className={`theme-card ${isSelected ? 'active' : ''}`}
+                        onClick={() => handleThemeChange(id)}
+                      >
+                        <div className="theme-card-preview">
+                          <div
+                            className="theme-preview-top"
+                            style={{
+                              background: topBg,
+                              borderBottom:
+                                id === 'feishu' ? '1px solid #e5e6eb' : undefined,
+                            }}
+                          >
+                            <span
+                              className="theme-preview-dot"
+                              style={{ background: dotColor }}
+                            />
+                            <span
+                              className="theme-preview-bar"
+                              style={{ background: barColor }}
+                            />
+                          </div>
+                          <div className="theme-preview-body">
+                            <span
+                              className="theme-preview-pill"
+                              style={{ background: meta.primary }}
+                            />
+                            <span
+                              className="theme-preview-cell"
+                              style={{ background: meta.primaryTint }}
+                            />
+                            <span className="theme-preview-cell" />
+                          </div>
+                        </div>
+                        <div className="theme-card-meta">
+                          <div className="theme-card-title">
+                            <span>{meta.name}</span>
+                            {isSelected && (
+                              <span style={{ color: meta.primary, fontSize: 11 }}>✓</span>
+                            )}
+                          </div>
+                          <div className="theme-card-desc">{meta.description}</div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
                 <h3 className="modal-section-title">防穿帮与工作簿伪装设置</h3>
                 <div className="modal-field-grid">
                   <label className="modal-label" htmlFor="opt-win-title">

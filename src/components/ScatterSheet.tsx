@@ -9,6 +9,7 @@ import {
   stepNativeCameraAngles,
 } from '../engine/sensitivity';
 import { SixshotSimulation } from '../engine/sixshot';
+import { THEME_META, type ThemeMeta } from '../theme';
 
 interface SalesRow {
   region: string;
@@ -131,15 +132,16 @@ function drawCrosshair(
   plotLeft: number,
   plotTop: number,
   plotW: number,
-  plotH: number
+  plotH: number,
+  themeMeta: ThemeMeta
 ): void {
   const cx = Math.round(x) + 0.5;
   const cy = Math.round(y) + 0.5;
 
   ctx.save();
   if (config.style === 'stealth') {
-    // Ultra-subtle Excel dashed coordinate guide lines
-    ctx.strokeStyle = 'rgba(33, 115, 70, 0.30)';
+    // Ultra-subtle spreadsheet dashed coordinate guide lines
+    ctx.strokeStyle = themeMeta.stealthGuideRgba;
     ctx.lineWidth = 1;
     ctx.setLineDash([4, 4]);
 
@@ -152,7 +154,7 @@ function drawCrosshair(
 
     ctx.setLineDash([]);
     // Crisp subtle center reticle pip
-    ctx.fillStyle = '#217346';
+    ctx.fillStyle = themeMeta.primary;
     ctx.beginPath();
     ctx.arc(x, y, 2, 0, Math.PI * 2);
     ctx.fill();
@@ -313,7 +315,9 @@ export const ScatterSheet: React.FC<ArenaSheetProps> = ({
 
   // Cleanup pointer lock on unmount
   useEffect(() => {
-    return () => {
+    const activeTheme = THEME_META[settings.theme];
+
+  return () => {
       releasePointerLockProgrammatically();
     };
   }, [releasePointerLockProgrammatically]);
@@ -393,7 +397,9 @@ export const ScatterSheet: React.FC<ArenaSheetProps> = ({
     document.addEventListener('mousemove', handleMouseMove);
     window.addEventListener('keydown', handleKeyDown);
 
-    return () => {
+    const activeTheme = THEME_META[settings.theme];
+
+  return () => {
       document.removeEventListener('pointerlockchange', handlePointerLockChange);
       document.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('keydown', handleKeyDown);
@@ -424,7 +430,9 @@ export const ScatterSheet: React.FC<ArenaSheetProps> = ({
     observer.observe(container);
     window.addEventListener('resize', updateSize);
 
-    return () => {
+    const activeTheme = THEME_META[settings.theme];
+
+  return () => {
       observer.disconnect();
       window.removeEventListener('resize', updateSize);
     };
@@ -598,6 +606,7 @@ export const ScatterSheet: React.FC<ArenaSheetProps> = ({
       }
 
       // Draw the 6 active Sixshot scatter targets
+      const themeMeta = THEME_META[curSettings.theme];
       const targets = sim.getTargets();
       for (const target of targets) {
         const relYaw = target.yawDeg - camYaw;
@@ -618,9 +627,8 @@ export const ScatterSheet: React.FC<ArenaSheetProps> = ({
           continue;
         }
 
-        // Authentic Excel scatter series palette (Excel Blue #4472c4 & Excel Green #217346)
-        const fill = target.variant === 0 ? '#4472c4' : '#217346';
-        const stroke = target.variant === 0 ? '#2f5597' : '#145531';
+        const fill = target.variant === 0 ? themeMeta.seriesA : themeMeta.seriesB;
+        const stroke = target.variant === 0 ? themeMeta.seriesAStroke : themeMeta.seriesBStroke;
 
         ctx.beginPath();
         ctx.arc(tx, ty, radiusPx, 0, Math.PI * 2);
@@ -649,12 +657,13 @@ export const ScatterSheet: React.FC<ArenaSheetProps> = ({
           plotLeft,
           plotTop,
           plotW,
-          plotH
+          plotH,
+          themeMeta
         );
       } else if (hoverPosRef.current.inside) {
         const hx = Math.max(plotLeft, Math.min(plotLeft + plotW, hoverPosRef.current.x));
         const hy = Math.max(plotTop, Math.min(plotTop + plotH, hoverPosRef.current.y));
-        drawCrosshair(ctx, hx, hy, curSettings.crosshair, plotLeft, plotTop, plotW, plotH);
+        drawCrosshair(ctx, hx, hy, curSettings.crosshair, plotLeft, plotTop, plotW, plotH, themeMeta);
       }
 
       ctx.restore();
@@ -701,7 +710,7 @@ export const ScatterSheet: React.FC<ArenaSheetProps> = ({
       ctx.textBaseline = 'middle';
 
       const leg1X = width / 2 - 120;
-      ctx.fillStyle = '#4472c4';
+      ctx.fillStyle = themeMeta.seriesA;
       ctx.beginPath();
       ctx.arc(leg1X, legendY, 3.5, 0, Math.PI * 2);
       ctx.fill();
@@ -709,7 +718,7 @@ export const ScatterSheet: React.FC<ArenaSheetProps> = ({
       ctx.fillText('华东离散样本', leg1X + 8, legendY);
 
       const leg2X = width / 2 + 12;
-      ctx.fillStyle = '#217346';
+      ctx.fillStyle = themeMeta.seriesB;
       ctx.beginPath();
       ctx.arc(leg2X, legendY, 3.5, 0, Math.PI * 2);
       ctx.fill();
@@ -718,7 +727,9 @@ export const ScatterSheet: React.FC<ArenaSheetProps> = ({
     };
 
     rafId = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(rafId);
+    const activeTheme = THEME_META[settings.theme];
+
+  return () => cancelAnimationFrame(rafId);
   }, [emitLiveState, releasePointerLockProgrammatically]);
 
   // Firing & pointer-lock acquisition on mousedown (zero-latency FPS response)
@@ -870,6 +881,8 @@ export const ScatterSheet: React.FC<ArenaSheetProps> = ({
         ? 'none'
         : 'crosshair';
 
+  const activeTheme = THEME_META[settings.theme];
+
   return (
     <div
       style={{
@@ -927,16 +940,18 @@ export const ScatterSheet: React.FC<ArenaSheetProps> = ({
           { letter: 'D', width: 76 },
         ].map((col) => {
           const isHighlighted = col.letter === 'D';
-          return (
+          const activeTheme = THEME_META[settings.theme];
+
+  return (
             <div
               key={col.letter}
               style={{
                 width: col.width,
                 minWidth: col.width,
                 borderRight: '1px solid #c8c6c4',
-                borderBottom: isHighlighted ? '2px solid #217346' : undefined,
-                backgroundColor: isHighlighted ? '#e1dfdd' : '#f3f2f1',
-                color: isHighlighted ? '#217346' : '#323130',
+                borderBottom: isHighlighted ? `2px solid ${activeTheme.primary}` : undefined,
+                backgroundColor: isHighlighted ? activeTheme.activeHeaderBg : '#f3f2f1',
+                color: isHighlighted ? activeTheme.primary : '#323130',
                 fontWeight: isHighlighted ? 600 : 400,
                 display: 'flex',
                 alignItems: 'center',
@@ -991,10 +1006,10 @@ export const ScatterSheet: React.FC<ArenaSheetProps> = ({
               height: 24,
               minHeight: 24,
               borderBottom: '1px solid #d4d4d4',
-              backgroundColor: '#eef5f0',
+              backgroundColor: activeTheme.headerRowBg,
               fontWeight: 600,
               fontSize: 11,
-              color: '#1b4d30',
+              color: activeTheme.headerRowText,
             }}
           >
             <div
@@ -1065,7 +1080,9 @@ export const ScatterSheet: React.FC<ArenaSheetProps> = ({
             {Q4_SALES_ROWS.map((row, idx) => {
               const rowNumber = idx + 2;
               const isSelectedRow = idx === activeRowIdx;
-              return (
+              const activeTheme = THEME_META[settings.theme];
+
+  return (
                 <div
                   key={row.region}
                   onClick={() => {
@@ -1085,9 +1102,11 @@ export const ScatterSheet: React.FC<ArenaSheetProps> = ({
                     style={{
                       width: 38,
                       minWidth: 38,
-                      backgroundColor: isSelectedRow ? '#e1dfdd' : '#f3f2f1',
-                      borderRight: isSelectedRow ? '2px solid #217346' : '1px solid #c8c6c4',
-                      color: isSelectedRow ? '#217346' : '#323130',
+                      backgroundColor: isSelectedRow ? activeTheme.activeHeaderBg : '#f3f2f1',
+                      borderRight: isSelectedRow
+                        ? `2px solid ${activeTheme.primary}`
+                        : '1px solid #c8c6c4',
+                      color: isSelectedRow ? activeTheme.primary : '#323130',
                       fontWeight: isSelectedRow ? 600 : 400,
                       display: 'flex',
                       alignItems: 'center',
@@ -1143,8 +1162,10 @@ export const ScatterSheet: React.FC<ArenaSheetProps> = ({
                       alignItems: 'center',
                       justifyContent: 'flex-end',
                       fontVariantNumeric: 'tabular-nums',
-                      boxShadow: isSelectedRow ? 'inset 0 0 0 2px #217346' : undefined,
-                      backgroundColor: isSelectedRow ? '#f4fbf7' : undefined,
+                      boxShadow: isSelectedRow
+                        ? `inset 0 0 0 2px ${activeTheme.primary}`
+                        : undefined,
+                      backgroundColor: isSelectedRow ? activeTheme.primaryTint : undefined,
                     }}
                   >
                     {row.dispersion}
@@ -1217,7 +1238,7 @@ export const ScatterSheet: React.FC<ArenaSheetProps> = ({
                 >
                   <div
                     style={{
-                      backgroundColor: '#217346',
+                      backgroundColor: activeTheme.primary,
                       color: '#ffffff',
                       padding: '8px 12px',
                       fontSize: 13,
@@ -1262,7 +1283,7 @@ export const ScatterSheet: React.FC<ArenaSheetProps> = ({
                                 padding: '6px 8px',
                                 textAlign: 'right',
                                 fontWeight: i === 0 ? 700 : 600,
-                                color: i === 0 ? '#217346' : '#222222',
+                                color: i === 0 ? activeTheme.primary : '#222222',
                                 fontVariantNumeric: 'tabular-nums',
                               }}
                             >
@@ -1278,9 +1299,9 @@ export const ScatterSheet: React.FC<ArenaSheetProps> = ({
                         type="button"
                         onClick={handleRestart}
                         style={{
-                          backgroundColor: '#217346',
+                          backgroundColor: activeTheme.primary,
                           color: '#ffffff',
-                          border: '1px solid #185c37',
+                          border: `1px solid ${activeTheme.primaryDark}`,
                           padding: '6px 14px',
                           fontSize: 12,
                           fontWeight: 600,

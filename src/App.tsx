@@ -23,6 +23,11 @@ import {
 } from './storage/history';
 import { tauriBridge } from './tauriBridge';
 import {
+  THEME_META,
+  getThemeFaviconDataUrl,
+  isDefaultThemeWindowTitle,
+} from './theme';
+import {
   AppSettings,
   CrosshairStyle,
   DEFAULT_SETTINGS,
@@ -31,6 +36,7 @@ import {
   LiveRoundState,
   RunRecord,
   SheetId,
+  ThemeId,
 } from './types';
 
 function exitPointerLockSafe(): void {
@@ -109,10 +115,17 @@ export const App: React.FC = () => {
     void saveDecoyData(decoyData);
   }, [decoyData, hydrated]);
 
-  // Sync window/document title
+  // Sync window/document title & themed favicon
   useEffect(() => {
-    document.title = settings.windowTitle || DEFAULT_SETTINGS.windowTitle;
-  }, [settings.windowTitle]);
+    document.title = settings.windowTitle || THEME_META[settings.theme].defaultWindowTitle;
+  }, [settings.windowTitle, settings.theme]);
+
+  useEffect(() => {
+    const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (link) {
+      link.href = getThemeFaviconDataUrl(settings.theme);
+    }
+  }, [settings.theme]);
 
   const triggerBossKey = useCallback(() => {
     exitPointerLockSafe();
@@ -227,6 +240,16 @@ export const App: React.FC = () => {
     }));
   }, []);
 
+  const handleChangeTheme = useCallback((nextTheme: ThemeId) => {
+    setSettings((prev) => ({
+      ...prev,
+      theme: nextTheme,
+      windowTitle: isDefaultThemeWindowTitle(prev.windowTitle)
+        ? THEME_META[nextTheme].defaultWindowTitle
+        : prev.windowTitle,
+    }));
+  }, []);
+
   const handleRoundComplete = useCallback(
     (payload: Omit<RunRecord, 'id' | 'timestamp'>) => {
       const record: RunRecord = {
@@ -313,8 +336,9 @@ export const App: React.FC = () => {
   }, [activeSheet, decoyData.rows, history]);
 
   return (
-    <div className="excel-app">
+    <div className="excel-app" data-theme={settings.theme}>
       <TitleBar
+        theme={settings.theme}
         windowTitle={settings.windowTitle}
         autoDecoyOnBlur={settings.autoDecoyOnBlur}
         onToggleAutoDecoy={() =>
@@ -334,6 +358,7 @@ export const App: React.FC = () => {
         activeSheet={activeSheet}
         onUpdateSettings={handleUpdateSettings}
         onUpdateCrosshairStyle={handleUpdateCrosshairStyle}
+        onChangeTheme={handleChangeTheme}
         onResetRound={handleResetRound}
         onBossKey={triggerBossKey}
         onOpenOptions={() => {
@@ -385,6 +410,7 @@ export const App: React.FC = () => {
 
         {activeSheet === 'pivot' && (
           <PivotSheet
+            theme={settings.theme}
             records={history}
             onExportCsv={() => void handleExportCsv()}
           />

@@ -14,6 +14,7 @@ import {
   stepNativeCameraAngles,
 } from '../engine/sensitivity';
 import { SixshotSimulation, type GridSpawnBounds } from '../engine/sixshot';
+import { THEME_META, type ThemeMeta } from '../theme';
 
 const ROW_HEADER_W = 46;
 const COL_HEADER_H = 24;
@@ -286,26 +287,27 @@ function drawExcelActiveCellFrame(
   y: number,
   w: number,
   h: number,
-  showCenterPip: boolean
+  showCenterPip: boolean,
+  themeMeta: ThemeMeta
 ): void {
   ctx.save();
-  // Crisp Excel green active-cell border (#217346)
-  ctx.strokeStyle = '#217346';
+  // Crisp themed active-cell border
+  ctx.strokeStyle = themeMeta.primary;
   ctx.lineWidth = 2;
   ctx.strokeRect(Math.round(x) + 1, Math.round(y) + 1, Math.round(w) - 2, Math.round(h) - 2);
 
-  // Iconic Excel bottom-right fill handle square
+  // Iconic bottom-right fill handle square
   const handleSize = 5;
   const hx = Math.round(x + w) - handleSize / 2 - 1;
   const hy = Math.round(y + h) - handleSize / 2 - 1;
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(hx - 1, hy - 1, handleSize + 2, handleSize + 2);
-  ctx.fillStyle = '#217346';
+  ctx.fillStyle = themeMeta.primary;
   ctx.fillRect(hx, hy, handleSize, handleSize);
 
   // Ultra-subtle center pip for precision FPS aim feedback
   if (showCenterPip) {
-    ctx.fillStyle = 'rgba(33, 115, 70, 0.55)';
+    ctx.fillStyle = themeMeta.stealthPipRgba;
     ctx.beginPath();
     ctx.arc(x + w / 2, y + h / 2, 1.8, 0, Math.PI * 2);
     ctx.fill();
@@ -469,7 +471,9 @@ export const GridSheet: React.FC<ArenaSheetProps> = ({
   }, [isActive, releasePointerLockProgrammatically, refreshBounds, emitLiveState]);
 
   useEffect(() => {
-    return () => {
+    const activeTheme = THEME_META[settings.theme];
+
+  return () => {
       releasePointerLockProgrammatically();
     };
   }, [releasePointerLockProgrammatically]);
@@ -548,7 +552,9 @@ export const GridSheet: React.FC<ArenaSheetProps> = ({
     document.addEventListener('mousemove', handleMouseMove);
     window.addEventListener('keydown', handleKeyDown);
 
-    return () => {
+    const activeTheme = THEME_META[settings.theme];
+
+  return () => {
       document.removeEventListener('pointerlockchange', handlePointerLockChange);
       document.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('keydown', handleKeyDown);
@@ -581,7 +587,9 @@ export const GridSheet: React.FC<ArenaSheetProps> = ({
     observer.observe(container);
     window.addEventListener('resize', updateSize);
 
-    return () => {
+    const activeTheme = THEME_META[settings.theme];
+
+  return () => {
       observer.disconnect();
       window.removeEventListener('resize', updateSize);
     };
@@ -712,10 +720,11 @@ export const GridSheet: React.FC<ArenaSheetProps> = ({
       ctx.rect(ROW_HEADER_W, COL_HEADER_H, gridW, gridH);
       ctx.clip();
 
-      // Draw row 0 Excel header tint if visible
+      // Draw row 0 spreadsheet header tint if visible
+      const themeMeta = THEME_META[cur.theme];
       if (firstRow === 0) {
         const y0 = COL_HEADER_H - scrollY;
-        ctx.fillStyle = '#eef5f0';
+        ctx.fillStyle = themeMeta.headerRowBg;
         ctx.fillRect(ROW_HEADER_W, y0, gridW, cellH);
       }
 
@@ -730,18 +739,17 @@ export const GridSheet: React.FC<ArenaSheetProps> = ({
             const isBlue = targetInfo.variant === 0;
             const isHovered = c === aimCol && r === aimRow;
 
-            // Soft authentic Excel conditional-format fill (#d9eaf7 / #fce4d6)
             ctx.fillStyle = isBlue
               ? isHovered
-                ? '#c6e1f7'
-                : '#d9eaf7'
+                ? themeMeta.cellFillAHover
+                : themeMeta.cellFillA
               : isHovered
-                ? '#f9d5be'
-                : '#fce4d6';
+                ? themeMeta.cellFillBHover
+                : themeMeta.cellFillB;
             ctx.fillRect(cx, cy, cellW, cellH);
 
             // Subtle conditional-format inner accent border
-            ctx.strokeStyle = isBlue ? '#5b9bd5' : '#ed7d31';
+            ctx.strokeStyle = isBlue ? themeMeta.cellBorderA : themeMeta.cellBorderB;
             ctx.lineWidth = 1;
             ctx.strokeRect(
               Math.round(cx) + 0.5,
@@ -810,9 +818,11 @@ export const GridSheet: React.FC<ArenaSheetProps> = ({
 
           ctx.fillStyle = targetInfo
             ? targetInfo.variant === 0
-              ? '#1f4e79'
-              : '#9c4308'
-            : cell.color;
+              ? themeMeta.cellTextA
+              : themeMeta.cellTextB
+            : r === 0
+              ? themeMeta.headerRowText
+              : cell.color;
 
           ctx.textAlign = cell.align;
           const maxTextW = cellW - padX * 2;
@@ -821,7 +831,7 @@ export const GridSheet: React.FC<ArenaSheetProps> = ({
         }
       }
 
-      // Draw aiming indicator / centered Excel green focus frame
+      // Draw aiming indicator / centered active focus frame
       if (cur.inputMode === 'fps') {
         if (cur.crosshair.style === 'stealth') {
           drawExcelActiveCellFrame(
@@ -830,7 +840,8 @@ export const GridSheet: React.FC<ArenaSheetProps> = ({
             centerY - cellH / 2,
             cellW,
             cellH,
-            true
+            true,
+            themeMeta
           );
         } else {
           drawFpsCrosshair(ctx, centerX, centerY, cur.crosshair);
@@ -839,7 +850,7 @@ export const GridSheet: React.FC<ArenaSheetProps> = ({
         if (cur.crosshair.style === 'stealth') {
           const hx = ROW_HEADER_W + aimCol * cellW - scrollX;
           const hy = COL_HEADER_H + aimRow * cellH - scrollY;
-          drawExcelActiveCellFrame(ctx, hx, hy, cellW, cellH, false);
+          drawExcelActiveCellFrame(ctx, hx, hy, cellW, cellH, false, themeMeta);
         } else {
           drawFpsCrosshair(ctx, hoverPosRef.current.x, hoverPosRef.current.y, cur.crosshair);
         }
@@ -865,9 +876,9 @@ export const GridSheet: React.FC<ArenaSheetProps> = ({
         const isCurrent = c === aimCol;
 
         if (isCurrent) {
-          ctx.fillStyle = '#e1dfdd';
+          ctx.fillStyle = themeMeta.activeHeaderBg;
           ctx.fillRect(cx, 0, cellW, COL_HEADER_H);
-          ctx.fillStyle = '#217346';
+          ctx.fillStyle = themeMeta.primary;
           ctx.fillRect(cx, COL_HEADER_H - 2, cellW, 2);
         }
 
@@ -878,7 +889,7 @@ export const GridSheet: React.FC<ArenaSheetProps> = ({
         ctx.lineTo(Math.round(cx + cellW) + 0.5, COL_HEADER_H);
         ctx.stroke();
 
-        ctx.fillStyle = isCurrent ? '#217346' : '#323130';
+        ctx.fillStyle = isCurrent ? themeMeta.primary : '#323130';
         ctx.font = isCurrent
           ? '600 11px "Segoe UI", Calibri, sans-serif'
           : '400 11px "Segoe UI", Calibri, sans-serif';
@@ -911,9 +922,9 @@ export const GridSheet: React.FC<ArenaSheetProps> = ({
         const isCurrent = r === aimRow;
 
         if (isCurrent) {
-          ctx.fillStyle = '#e1dfdd';
+          ctx.fillStyle = themeMeta.activeHeaderBg;
           ctx.fillRect(0, cy, ROW_HEADER_W, cellH);
-          ctx.fillStyle = '#217346';
+          ctx.fillStyle = themeMeta.primary;
           ctx.fillRect(ROW_HEADER_W - 2, cy, 2, cellH);
         }
 
@@ -924,7 +935,7 @@ export const GridSheet: React.FC<ArenaSheetProps> = ({
         ctx.lineTo(ROW_HEADER_W, Math.round(cy + cellH) + 0.5);
         ctx.stroke();
 
-        ctx.fillStyle = isCurrent ? '#217346' : '#323130';
+        ctx.fillStyle = isCurrent ? themeMeta.primary : '#323130';
         ctx.font = isCurrent
           ? '600 11px "Segoe UI", Calibri, sans-serif'
           : '400 11px "Segoe UI", Calibri, sans-serif';
@@ -953,7 +964,9 @@ export const GridSheet: React.FC<ArenaSheetProps> = ({
     };
 
     rafId = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(rafId);
+    const activeTheme = THEME_META[settings.theme];
+
+  return () => cancelAnimationFrame(rafId);
   }, [computeScroll, emitLiveState, releasePointerLockProgrammatically]);
 
   // Firing & pointer-lock acquisition on mousedown
@@ -1068,6 +1081,8 @@ export const GridSheet: React.FC<ArenaSheetProps> = ({
         ? 'none'
         : 'cell';
 
+  const activeTheme = THEME_META[settings.theme];
+
   return (
     <div
       ref={containerRef}
@@ -1141,7 +1156,7 @@ export const GridSheet: React.FC<ArenaSheetProps> = ({
           >
             <div
               style={{
-                backgroundColor: '#217346',
+                backgroundColor: activeTheme.primary,
                 color: '#ffffff',
                 padding: '8px 12px',
                 fontSize: 13,
@@ -1186,7 +1201,7 @@ export const GridSheet: React.FC<ArenaSheetProps> = ({
                           padding: '6px 8px',
                           textAlign: 'right',
                           fontWeight: i === 0 ? 700 : 600,
-                          color: i === 0 ? '#217346' : '#222222',
+                          color: i === 0 ? activeTheme.primary : '#222222',
                           fontVariantNumeric: 'tabular-nums',
                         }}
                       >
@@ -1202,9 +1217,9 @@ export const GridSheet: React.FC<ArenaSheetProps> = ({
                   type="button"
                   onClick={handleRestart}
                   style={{
-                    backgroundColor: '#217346',
+                    backgroundColor: activeTheme.primary,
                     color: '#ffffff',
-                    border: '1px solid #185c37',
+                    border: `1px solid ${activeTheme.primaryDark}`,
                     padding: '6px 14px',
                     fontSize: 12,
                     fontWeight: 600,
